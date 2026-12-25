@@ -8,61 +8,82 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
+<header>
   <h1>Kompresin</h1>
-  <p class="sub">Kompres JPG, PNG, WebP, dan PDF. File diproses di perangkatmu dan tidak diunggah.</p>
-
+  <p>Diproses di perangkatmu, tidak diunggah.</p>
+</header>
+<main>
   <label id="drop">
     <input id="file" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf">
-    <span>Pilih atau seret file ke sini (bisa lebih dari satu)</span>
+    <strong>Pas-kan ukuran filemu</strong>
+    <span>JPG, PNG, WebP, atau PDF. Seret ke sini atau pilih dari perangkat.</span>
+    <b class="btn">Pilih file</b>
   </label>
 
-  <section id="app" hidden>
-    <ul id="list"></ul>
-
-    <fieldset>
-      <legend>Mode</legend>
-      <label><input type="radio" name="mode" value="target" checked> Target ukuran</label>
-      <label><input type="radio" name="mode" value="manual"> Atur manual</label>
-    </fieldset>
-
-    <div id="targetBox">
-      <label>Maksimal <input id="target" type="number" min="5" value="200"> KB per file</label>
-      <div class="presets">
-        <button type="button" data-kb="100">100 KB</button>
-        <button type="button" data-kb="200">200 KB</button>
-        <button type="button" data-kb="500">500 KB</button>
-        <button type="button" data-kb="1024">1 MB</button>
+  <div id="app" hidden>
+    <section class="stage" aria-label="Hasil">
+      <div class="readout">
+        <output id="sizeOut">…</output>
+        <span id="fromOut"></span>
+        <progress id="meter" max="1" value="0" aria-label="Ukuran hasil dibanding asli"></progress>
+        <p id="status" role="status"></p>
       </div>
-    </div>
+      <div class="bar">
+        <div class="seg" role="group" aria-label="Pratinjau">
+          <label><input type="radio" name="view" value="after" checked><span>Hasil</span></label>
+          <label><input type="radio" name="view" value="before"><span>Asli</span></label>
+        </div>
+        <label class="zoom">Zoom <input id="zoom" type="range" min="100" max="400" value="100"></label>
+      </div>
+      <div class="view">
+        <img id="after" alt="Pratinjau hasil, halaman pertama">
+        <img id="before" alt="Pratinjau asli, halaman pertama" hidden>
+      </div>
+    </section>
 
-    <div id="manualBox" hidden>
-      <label>Skala <output id="scaleOut">100%</output><input id="scale" type="range" min="10" max="100" value="100"></label>
-      <label>Kualitas <output id="qualityOut">75</output><input id="quality" type="range" min="10" max="95" value="75"></label>
-    </div>
+    <aside>
+      <ul id="list"></ul>
+      <label class="btn add" for="file">Tambah file</label>
+      <button id="clear" type="button" class="link">Hapus semua file</button>
 
-    <div class="options">
-      <label>Format gambar
-        <select id="format">
-          <option value="image/jpeg">JPG</option>
-          <option value="image/webp">WebP</option>
-          <option value="pdf">PDF</option>
-        </select>
-      </label>
-      <label><input id="gray" type="checkbox"> Hitam putih</label>
-      <button id="rotate" type="button">Putar 90°</button>
-      <label>Watermark <input id="watermark" type="text" maxlength="60" placeholder="mis. Hanya untuk pendaftaran X"></label>
-    </div>
+      <div class="seg wide" role="group" aria-label="Mode">
+        <label><input type="radio" name="mode" value="target" checked><span>Target ukuran</span></label>
+        <label><input type="radio" name="mode" value="manual"><span>Atur manual</span></label>
+      </div>
 
-    <p id="status" role="status"></p>
-    <button id="download" type="button" disabled>Unduh hasil</button>
+      <div id="targetBox">
+        <label class="big">Maksimal per file
+          <span class="unit"><input id="target" type="number" min="5" value="200" inputmode="numeric"> KB</span>
+        </label>
+        <div class="presets">
+          <button type="button" data-kb="100">100 KB</button>
+          <button type="button" data-kb="200">200 KB</button>
+          <button type="button" data-kb="500">500 KB</button>
+          <button type="button" data-kb="1024">1 MB</button>
+        </div>
+      </div>
 
-    <label class="zoom">Perbesar pratinjau <input id="zoom" type="range" min="100" max="400" value="100"></label>
-    <div class="compare">
-      <figure><figcaption>Asli</figcaption><div class="view"><img id="before" alt="Pratinjau asli"></div></figure>
-      <figure><figcaption>Hasil (halaman pertama)</figcaption><div class="view"><img id="after" alt="Pratinjau hasil"></div></figure>
-    </div>
-  </section>
+      <div id="manualBox" hidden>
+        <label>Skala <output id="scaleOut">100%</output><input id="scale" type="range" min="10" max="100" value="100"></label>
+        <label>Kualitas <output id="qualityOut">75</output><input id="quality" type="range" min="10" max="95" value="75"></label>
+      </div>
+
+      <div class="options">
+        <label class="row">Simpan gambar sebagai
+          <select id="format">
+            <option value="image/jpeg">JPG</option>
+            <option value="image/webp">WebP</option>
+            <option value="pdf">PDF</option>
+          </select>
+        </label>
+        <label class="row">Hitam putih <input id="gray" type="checkbox"></label>
+        <div class="row">Orientasi <button id="rotate" type="button">Putar 90°</button></div>
+        <label>Watermark <input id="watermark" type="text" maxlength="60" placeholder="Hanya untuk pendaftaran X"></label>
+      </div>
+
+      <div class="action"><button id="download" type="button" disabled>Unduh hasil</button></div>
+    </aside>
+  </div>
 </main>
 <script src="vendor/pdf-lib.min.js"></script>
 <script type="module" src="app.js"></script>

@@ -166,20 +166,26 @@ async function update() {
   if (opts.mode === 'target' && !(opts.target > 0)) return;
   $('download').disabled = true;
   $('status').textContent = 'Menghitung…';
+  $('sizeOut').textContent = '…';
+  $('fromOut').textContent = '';
   try {
     const output = await process(item, opts, run);
     if (run !== generation) return;
     item.output = output;
     const { result, scale, quality, fits } = output;
     const notes = [
-      `Hasil: ${formatSize(result.size)} dari ${formatSize(item.file.size)}`,
-      `skala ${Math.round(scale * 100)}%, kualitas ${quality}`,
+      `Skala ${Math.round(scale * 100)}%, kualitas ${quality}`,
     ];
-    if (!fits) notes.push('target tidak tercapai, ini hasil terkecil yang didapat');
-    else if (result.size > item.file.size) notes.push('lebih besar dari file asli');
-    if (opts.mode === 'target' && (scale < 0.5 || !fits)) notes.push('periksa apakah tulisan masih terbaca');
-    if (item.isPdf) notes.push('halaman PDF diubah jadi gambar, teks tidak bisa diseleksi');
-    $('status').textContent = notes.join(' · ');
+    if (!fits) notes.push('Target tidak tercapai, ini hasil terkecil yang didapat');
+    else if (result.size > item.file.size) notes.push('Lebih besar dari file asli');
+    if (opts.mode === 'target' && (scale < 0.5 || !fits)) notes.push('Periksa apakah tulisan masih terbaca');
+    if (item.isPdf) notes.push('Halaman PDF diubah jadi gambar, teks tidak bisa diseleksi');
+    $('sizeOut').textContent = formatSize(result.size);
+    $('fromOut').textContent = `dari ${formatSize(item.file.size)}`
+      + (result.size < item.file.size ? `, hemat ${Math.round((1 - result.size / item.file.size) * 100)}%` : '');
+    $('meter').value = Math.min(1, result.size / item.file.size);
+    $('status').dataset.warn = String(!fits);
+    $('status').textContent = `${notes.join('. ')}.`;
     setImage($('after'), result.preview);
     $('download').disabled = false;
     renderList();
@@ -199,13 +205,14 @@ function schedule() {
 async function addFiles(files) {
   const errors = [];
   $('app').hidden = false;
+  $('drop').hidden = true;
   $('status').textContent = 'Membaca file…';
   for (const file of files) {
     try { items.push(await load(file)); }
     catch (error) { errors.push(`${file.name}: ${error.message}`); }
   }
   if (errors.length) alert(`Tidak bisa dibuka:\n${errors.join('\n')}`);
-  if (!items.length) { $('app').hidden = true; return; }
+  if (!items.length) { $('app').hidden = true; $('drop').hidden = false; return; }
   await showBefore();
   schedule();
 }
@@ -222,6 +229,7 @@ function changed() {
   const manual = settings().mode === 'manual';
   $('manualBox').hidden = !manual;
   $('targetBox').hidden = manual;
+  for (const b of document.querySelectorAll('[data-kb]')) b.setAttribute('aria-pressed', String(b.dataset.kb === $('target').value));
   $('scaleOut').textContent = `${$('scale').value}%`;
   $('qualityOut').textContent = $('quality').value;
   for (const item of items) delete item.output;
@@ -273,3 +281,19 @@ $('download').onclick = async () => {
     if (run === generation) $('download').disabled = false;
   }
 };
+
+for (const el of document.querySelectorAll('input[name=view]')) {
+  el.onchange = () => {
+    for (const id of ['before', 'after']) $(id).hidden = id !== el.value;
+  };
+}
+$('clear').onclick = () => {
+  generation++;
+  clearTimeout(timer);
+  items.length = 0;
+  current = 0;
+  for (const id of ['before', 'after']) $(id).removeAttribute('src');
+  $('app').hidden = true;
+  $('drop').hidden = false;
+};
+document.querySelector('[data-kb="200"]').setAttribute('aria-pressed', 'true');
