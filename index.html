@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; worker-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self' data:; connect-src 'self' blob:">
+<title>Kompresin: kompres gambar dan PDF</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Kompresin</h1>
+  <p class="sub">Kompres JPG, PNG, WebP, dan PDF. File diproses di perangkatmu dan tidak diunggah.</p>
+
+  <label id="drop">
+    <input id="file" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf">
+    <span>Pilih atau seret file ke sini (bisa lebih dari satu)</span>
+  </label>
+
+  <section id="app" hidden>
+    <ul id="list"></ul>
+
+    <fieldset>
+      <legend>Mode</legend>
+      <label><input type="radio" name="mode" value="target" checked> Target ukuran</label>
+      <label><input type="radio" name="mode" value="manual"> Atur manual</label>
+    </fieldset>
+
+    <div id="targetBox">
+      <label>Maksimal <input id="target" type="number" min="5" value="200"> KB per file</label>
+      <div class="presets">
+        <button type="button" data-kb="100">100 KB</button>
+        <button type="button" data-kb="200">200 KB</button>
+        <button type="button" data-kb="500">500 KB</button>
+        <button type="button" data-kb="1024">1 MB</button>
+      </div>
+    </div>
+
+    <div id="manualBox" hidden>
+      <label>Skala <output id="scaleOut">100%</output><input id="scale" type="range" min="10" max="100" value="100"></label>
+      <label>Kualitas <output id="qualityOut">75</output><input id="quality" type="range" min="10" max="95" value="75"></label>
+    </div>
+
+    <div class="options">
+      <label>Format gambar
+        <select id="format">
+          <option value="image/jpeg">JPG</option>
+          <option value="image/webp">WebP</option>
+          <option value="pdf">PDF</option>
+        </select>
+      </label>
+      <label><input id="gray" type="checkbox"> Hitam putih</label>
+      <button id="rotate" type="button">Putar 90°</button>
+      <label>Watermark <input id="watermark" type="text" maxlength="60" placeholder="mis. Hanya untuk pendaftaran X"></label>
+    </div>
+
+    <p id="status" role="status"></p>
+    <button id="download" type="button" disabled>Unduh hasil</button>
+
+    <label class="zoom">Perbesar pratinjau <input id="zoom" type="range" min="100" max="400" value="100"></label>
+    <div class="compare">
+      <figure><figcaption>Asli</figcaption><div class="view"><img id="before" alt="Pratinjau asli"></div></figure>
+      <figure><figcaption>Hasil (halaman pertama)</figcaption><div class="view"><img id="after" alt="Pratinjau hasil"></div></figure>
+    </div>
+  </section>
+</main>
+<script src="vendor/pdf-lib.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

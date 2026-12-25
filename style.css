@@ -1,0 +1,21 @@
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+body { margin: 0; }
+main { max-width: 900px; margin: auto; padding: 16px; }
+.sub { opacity: .75; }
+#drop { display: block; border: 2px dashed #888; border-radius: 10px; padding: 24px; text-align: center; cursor: pointer; }
+#drop input { display: block; margin: 0 auto 8px; max-width: 100%; }
+fieldset, .options, #targetBox, #manualBox { margin: 12px 0; }
+.options { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+fieldset label { margin-right: 16px; }
+#manualBox input { display: block; width: 100%; }
+#target { width: 6em; }
+.presets { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+button, select, input { font: inherit; }
+button { padding: 6px 12px; cursor: pointer; }
+#list { padding: 0; list-style: none; }
+#list button { width: 100%; text-align: left; margin-bottom: 4px; }
+#list button[aria-current="true"] { outline: 2px solid #2878d0; }
+.compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+figure { margin: 0; min-width: 0; }
+.view { overflow: auto; max-height: 60vh; border: 1px solid #8886; }
+.view img { display: block; width: 100%; }

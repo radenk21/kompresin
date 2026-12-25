@@ -1,0 +1,7 @@
+node_modules/
+*.pdf
+*.jpg
+*.jpeg
+*.png
+*.webp
+.DS_Store
